@@ -25,6 +25,54 @@
         /* 1. IMPORTS E RESET */
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
+        /* FORÇA REMOÇÃO TOTAL DAS SETAS DOS INPUTS NUMÉRICOS */
+        input[type="number"] {
+            -webkit-appearance: none !important;
+            -moz-appearance: textfield !important;
+            appearance: none !important;
+        }
+        
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none !important;
+            appearance: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+        }
+        
+        /* Específico para os campos do modal */
+        .modal-content input[type="number"],
+        #salary-input, #food-voucher-input, #extra-income-input {
+            -webkit-appearance: none !important;
+            -moz-appearance: textfield !important;
+            appearance: none !important;
+        }
+        
+        .modal-content input[type="number"]::-webkit-outer-spin-button,
+        .modal-content input[type="number"]::-webkit-inner-spin-button,
+        #salary-input::-webkit-outer-spin-button,
+        #salary-input::-webkit-inner-spin-button,
+        #food-voucher-input::-webkit-outer-spin-button,
+        #food-voucher-input::-webkit-inner-spin-button,
+        #extra-income-input::-webkit-outer-spin-button,
+        #extra-income-input::-webkit-inner-spin-button {
+            -webkit-appearance: none !important;
+            appearance: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+
         * {
           margin: 0;
           padding: 0;
@@ -1291,9 +1339,14 @@
                             <div class="glass rounded-3xl p-6 stat-card hover-scale">
                                 <div class="flex items-center justify-between mb-4">
                                     <h3 class="text-lg font-semibold text-white"><i class="fa-solid fa-sack-dollar"></i> Orçamento Mensal</h3>
-                                    <button id="edit-budget-btn" class="btn-icon" title="Editar Orçamento">
-                                        <i class="fas fa-edit"></i>
-                                    </button>
+                                    <div class="flex gap-2">
+                                        <button id="view-incomes-btn" class="btn-icon" title="Ver Detalhamento das Rendas">
+                                            <i class="fas fa-info-circle"></i>
+                                        </button>
+                                        <button id="edit-budget-btn" class="btn-icon" title="Editar Orçamento">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                    </div>
                                 </div>
                                 <div class="flex items-center gap-3 mb-3">
                                     <i class="fas fa-dollar-sign text-green-300"></i>
@@ -1658,7 +1711,7 @@
             <div class="modal-container">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h3 id="modal-title" class="modal-title">Título do Modal</h3>
+                        <h3 id="modal-title" class="modal-title"> Configurar OrçamentoMensal</h3>
                         <button id="modal-close" class="modal-close">×</button>
                     </div>
                     <div class="modal-body">
@@ -1773,6 +1826,11 @@
                 // Edit budget
                 document.getElementById('edit-budget-btn').addEventListener('click', () => {
                     this.editBudget();
+                });
+
+                // View incomes detail
+                document.getElementById('view-incomes-btn').addEventListener('click', () => {
+                    this.showIncomesDetail();
                 });
 
                 // Export Excel
@@ -2030,7 +2088,7 @@
                                         <p class="text-white opacity-80 font-bold text-lg">${this.formatCurrency(total)}</p>
                                         <div class="flex items-center mt-2">
                                             <div class="bg-white bg-opacity-20 rounded-full h-2 flex-1 mr-2 overflow-hidden">
-                                                <div class="bg-gradient-success h-full rounded-full transition-all duration-500" style="width: ${percentage}%"></div>
+                                                <div class="bg-gradient-success h-full rounded-full transition-all duration-500" style="width: 0%"></div>
                                             </div>
                                             <span class="text-xs text-white opacity-70">${percentage}%</span>
                                         </div>
@@ -2210,27 +2268,210 @@
             }
 
             editBudget() {
+                // Carregar valores salvos das fontes de renda
+                const savedIncomes = JSON.parse(localStorage.getItem('monthlyIncomes') || '{}');
+                const salary = savedIncomes.salary || 0;
+                const foodVoucher = savedIncomes.foodVoucher || 0;
+                const extraIncome = savedIncomes.extraIncome || 0;
+
                 this.showModal(
-                    'Editar Orçamento Mensal',
+                    'Configurar Orçamento Mensal',
                     `
-                        <div class="mb-4">
-                            <label class="block text-white mb-2">Novo valor do orçamento (R$)</label>
-                            <input type="number" id="new-budget-input" class="form-input" 
-                                   value="${this.monthlyBudget}" step="0.01" min="0">
+                        <div class="space-y-4">
+                            <div class="bg-white/10 rounded-lg p-4 mb-4">
+                                <h4 class="text-white font-semibold mb-3 flex items-center">
+                                    <i class="fa-solid fa-coins mr-2 text-yellow-400"></i>
+                                    Fontes de Renda
+                                </h4>
+                                
+                                <!-- Salário -->
+                                <div class="mb-4">
+                                    <label class="block text-white mb-2">
+                                        <i class="fa-solid fa-briefcase mr-1"></i>
+                                        Salário (R$)
+                                    </label>
+                                    <input type="text" id="salary-input" class="form-input" 
+                                           value="${salary.toFixed(2).replace('.', ',')}" placeholder="0,00" 
+                                           inputmode="decimal" pattern="[0-9]*[,]?[0-9]*"
+                                           oninput="this.value = this.value.replace(/[^0-9,]/g, '')"
+                                           onwheel="return false;">
+                                </div>
+                                
+                                <!-- Vale Alimentação -->
+                                <div class="mb-4">
+                                    <label class="block text-white mb-2">
+                                        <i class="fa-solid fa-utensils mr-1"></i>
+                                        Vale Alimentação (R$)
+                                    </label>
+                                    <input type="text" id="food-voucher-input" class="form-input" 
+                                           value="${foodVoucher.toFixed(2).replace('.', ',')}" placeholder="0,00" 
+                                           inputmode="decimal" pattern="[0-9]*[,]?[0-9]*"
+                                           oninput="this.value = this.value.replace(/[^0-9,]/g, '')"
+                                           onwheel="return false;">
+                                </div>
+                                
+                                <!-- Renda Extra -->
+                                <div class="mb-4">
+                                    <label class="block text-white mb-2">
+                                        <i class="fa-solid fa-piggy-bank mr-1"></i>
+                                        Renda Extra (R$)
+                                    </label>
+                                    <input type="text" id="extra-income-input" class="form-input" 
+                                           value="${extraIncome.toFixed(2).replace('.', ',')}" placeholder="0,00" 
+                                           inputmode="decimal" pattern="[0-9]*[,]?[0-9]*"
+                                           oninput="this.value = this.value.replace(/[^0-9,]/g, '')"
+                                           onwheel="return false;">
+                                </div>
+                            </div>
+                            
+                            <!-- Total Calculado -->
+                            <div class="bg-gradient-to-r from-green-500/20 to-emerald-500/20 rounded-lg p-4 border border-green-400/30">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-white font-semibold">
+                                        <i class="fa-solid fa-calculator mr-2 text-green-400"></i>
+                                        Total do Orçamento:
+                                    </span>
+                                    <span id="total-budget-display" class="text-xl font-bold text-green-300">
+                                        R$ ${(salary + foodVoucher + extraIncome).toFixed(2).replace('.', ',')}
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- Atualizar total em tempo real será feito após abrir o modal -->
                         </div>
                     `,
                     () => {
-                        const newBudget = parseFloat(document.getElementById('new-budget-input').value);
-                        if (newBudget && newBudget > 0) {
-                            this.monthlyBudget = newBudget;
-                            this.saveBudget();
-                            this.updateDashboard();
-                            this.showToast('Orçamento atualizado com sucesso! 💰', 'success');
-                        } else {
-                            this.showToast('Por favor, insira um valor válido!', 'error');
-                            return false; // Prevent modal from closing
+                        // Adiciona o listener para atualizar o total após o modal ser exibido
+                        setTimeout(() => {
+                            const updateTotal = () => {
+                                const salaryVal = parseFloat(document.getElementById('salary-input').value.replace(',', '.')) || 0;
+                                const foodVal = parseFloat(document.getElementById('food-voucher-input').value.replace(',', '.')) || 0;
+                                const extraVal = parseFloat(document.getElementById('extra-income-input').value.replace(',', '.')) || 0;
+                                const total = salaryVal + foodVal + extraVal;
+                                document.getElementById('total-budget-display').textContent = 
+                                    'R$ ' + total.toFixed(2).replace('.', ',');
+                            };
+                            document.getElementById('salary-input').addEventListener('input', updateTotal);
+                            document.getElementById('food-voucher-input').addEventListener('input', updateTotal);
+                            document.getElementById('extra-income-input').addEventListener('input', updateTotal);
+                        }, 100);
+
+                        const salary = parseFloat(document.getElementById('salary-input').value.replace(',', '.')) || 0;
+                        const foodVoucher = parseFloat(document.getElementById('food-voucher-input').value.replace(',', '.')) || 0;
+                        const extraIncome = parseFloat(document.getElementById('extra-income-input').value.replace(',', '.')) || 0;
+                        const totalBudget = salary + foodVoucher + extraIncome;
+                        
+                        if (totalBudget <= 0) {
+                            this.showToast('⚠️ Adicione pelo menos uma fonte de renda!', 'error');
+                            return false;
                         }
+                        
+                        // Salvar valores individuais
+                        const incomes = {
+                            salary: salary,
+                            foodVoucher: foodVoucher,
+                            extraIncome: extraIncome,
+                            total: totalBudget
+                        };
+                        
+                        localStorage.setItem('monthlyIncomes', JSON.stringify(incomes));
+                        
+                        // Atualizar orçamento total
+                        this.monthlyBudget = totalBudget;
+                        this.saveBudget();
+                        this.updateDashboard();
+                        
+                        this.showToast('✅ Orçamento configurado com sucesso!', 'success');
                     }
+                );
+            }
+
+            showIncomesDetail() {
+                const savedIncomes = JSON.parse(localStorage.getItem('monthlyIncomes') || '{}');
+                const salary = savedIncomes.salary || 0;
+                const foodVoucher = savedIncomes.foodVoucher || 0;
+                const extraIncome = savedIncomes.extraIncome || 0;
+                const total = savedIncomes.total || this.monthlyBudget;
+
+                // Se não há dados salvos, mostrar apenas o total
+                if (salary === 0 && foodVoucher === 0 && extraIncome === 0) {
+                    this.showModal(
+                        '💰 Detalhamento do Orçamento',
+                        `
+                            <div class="text-center space-y-4">
+                                <div class="bg-blue-500/20 rounded-lg p-4 border border-blue-400/30">
+                                    <i class="fa-solid fa-info-circle text-blue-400 text-2xl mb-2"></i>
+                                    <p class="text-white mb-2">Orçamento configurado como valor único</p>
+                                    <div class="text-2xl font-bold text-green-300">
+                                        ${this.formatCurrency(this.monthlyBudget)}
+                                    </div>
+                                </div>
+                                <p class="text-gray-300 text-sm">
+                                    Use o botão <i class="fa-solid fa-edit"></i> para configurar fontes de renda detalhadas
+                                </p>
+                            </div>
+                        `,
+                        null, // Sem callback (apenas visualização)
+                        'Fechar'
+                    );
+                    return;
+                }
+
+                this.showModal(
+                    '💰 Detalhamento das Rendas',
+                    `
+                        <div class="space-y-4">
+                            ${salary > 0 ? `
+                                <div class="flex items-center justify-between p-3 bg-white/10 rounded-lg">
+                                    <div class="flex items-center">
+                                        <i class="fa-solid fa-briefcase mr-3 text-blue-400"></i>
+                                        <span class="text-white font-medium">Salário</span>
+                                    </div>
+                                    <span class="text-lg font-semibold text-green-300">
+                                        ${this.formatCurrency(salary)}
+                                    </span>
+                                </div>
+                            ` : ''}
+                            
+                            ${foodVoucher > 0 ? `
+                                <div class="flex items-center justify-between p-3 bg-white/10 rounded-lg">
+                                    <div class="flex items-center">
+                                        <i class="fa-solid fa-utensils mr-3 text-orange-400"></i>
+                                        <span class="text-white font-medium">Vale Alimentação</span>
+                                    </div>
+                                    <span class="text-lg font-semibold text-green-300">
+                                        ${this.formatCurrency(foodVoucher)}
+                                    </span>
+                                </div>
+                            ` : ''}
+                            
+                            ${extraIncome > 0 ? `
+                                <div class="flex items-center justify-between p-3 bg-white/10 rounded-lg">
+                                    <div class="flex items-center">
+                                        <i class="fa-solid fa-piggy-bank mr-3 text-purple-400"></i>
+                                        <span class="text-white font-medium">Renda Extra</span>
+                                    </div>
+                                    <span class="text-lg font-semibold text-green-300">
+                                        ${this.formatCurrency(extraIncome)}
+                                    </span>
+                                </div>
+                            ` : ''}
+                            
+                            <div class="border-t border-white/20 pt-4 mt-4">
+                                <div class="flex items-center justify-between p-3 bg-gradient-to-r from-green-500/20 to-emerald-500/20 rounded-lg border border-green-400/30">
+                                    <div class="flex items-center">
+                                        <i class="fa-solid fa-calculator mr-3 text-green-400"></i>
+                                        <span class="text-white font-bold">Total do Orçamento</span>
+                                    </div>
+                                    <span class="text-xl font-bold text-green-300">
+                                        ${this.formatCurrency(total)}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    `,
+                    null, // Sem callback (apenas visualização)
+                    'Fechar'
                 );
             }
 
@@ -2404,7 +2645,7 @@
                                                 </div>
                                             </div>
                                             <div class="bg-white bg-opacity-20 rounded-full h-2 overflow-hidden">
-                                                <div class="bg-gradient-success h-full rounded-full transition-all duration-500" style="width: ${percentage}%"></div>
+                                                <div class="bg-gradient-success h-full rounded-full transition-all duration-500" style="width: 0%"></div>
                                             </div>
                                         </div>
                                     `;
@@ -2560,7 +2801,7 @@
                                 <span class="text-white font-bold px-2 py-1 rounded-full text-xs ${isOverBudget && category !== 'Poupança' ? 'progress-badge-danger' : 'progress-badge-normal'}">${percentage}%</span>
                             </div>
                             <div class="w-full bg-white bg-opacity-20 rounded-full h-6 mb-2 overflow-hidden progress-container">
-                                <div class="h-full rounded-full ${progressColor} transition-all duration-1000 relative progress-bar" style="width: ${Math.min(100, percentage)}%">
+                                <div class="h-full rounded-full transition-all duration-1000 relative progress-bar ${progressColor}" style="width: ${Math.min(100, percentage)}%">
                                     <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-30"></div>
                                 </div>
                             </div>
@@ -2631,7 +2872,7 @@
                                 <span class="text-white font-bold px-2 py-1 rounded-full text-xs progress-badge-normal">${percentage}%</span>
                             </div>
                             <div class="w-full bg-white bg-opacity-20 rounded-full h-6 mb-2 overflow-hidden progress-container">
-                                <div class="h-full rounded-full bg-gradient-to-r from-blue-400 to-purple-500 transition-all duration-1000 relative progress-bar" style="width: ${percentage}%">
+                                <div class="h-full rounded-full bg-gradient-to-r from-blue-400 to-purple-500 transition-all duration-1000 relative progress-bar" style="width: 0%">
                                     <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-30"></div>
                                 </div>
                             </div>
@@ -2699,7 +2940,7 @@
                                 <span class="text-white font-bold px-2 py-1 rounded-full text-xs progress-badge-normal">${this.formatCurrency(amount)}</span>
                             </div>
                             <div class="w-full bg-white bg-opacity-20 rounded-full h-6 mb-2 overflow-hidden progress-container">
-                                <div class="h-full rounded-full bg-gradient-to-r from-blue-400 to-purple-500 transition-all duration-1000 relative progress-bar" style="width: ${percentage}%">
+                                <div class="h-full rounded-full bg-gradient-to-r from-blue-400 to-purple-500 transition-all duration-1000 relative progress-bar" style="width: 0%">
                                     <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-30"></div>
                                 </div>
                             </div>
