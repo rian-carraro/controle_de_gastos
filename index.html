@@ -358,6 +358,15 @@
           font-size: 1rem;
           transition: all 0.3s ease;
           width: 100%;
+          /* Remove setas dos selects */
+          -webkit-appearance: none;
+          -moz-appearance: none;
+          appearance: none;
+        }
+
+        /* Remove setas dos selects especificamente */
+        .form-input::-ms-expand {
+          display: none;
         }
 
         .form-input:focus {
@@ -374,6 +383,52 @@
         .form-input option {
           background: #667eea;
           color: white;
+        }
+
+        /* Remove setas dos selects */
+        select.form-input {
+          -webkit-appearance: none;
+          -moz-appearance: none;
+          appearance: none;
+          background-image: none;
+          padding-right: 1rem;
+        }
+
+        /* Remove setas do Internet Explorer */
+        select.form-input::-ms-expand {
+          display: none;
+        }
+
+        /* Remove setas do Firefox especificamente */
+        select.form-input {
+          text-indent: 1px;
+          text-overflow: '';
+        }
+
+        /* Botão de excluir com efeito glass vermelho */
+        .btn-delete {
+          background: rgba(239, 68, 68, 0.2);
+          backdrop-filter: blur(10px);
+          -webkit-backdrop-filter: blur(10px);
+          border: 1px solid rgba(239, 68, 68, 0.3);
+          color: #fca5a5;
+          padding: 0.5rem;
+          border-radius: 0.75rem;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 0.875rem;
+          width: 2rem;
+          height: 2rem;
+        }
+
+        .btn-delete:hover {
+          background: rgba(239, 68, 68, 0.3);
+          border-color: rgba(239, 68, 68, 0.5);
+          color: #f87171;
+          transform: scale(1.05);
         }
 
         /* 11. BUTTONS */
@@ -1235,7 +1290,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <div class="glass rounded-3xl p-6 stat-card hover-scale">
                                 <div class="flex items-center justify-between mb-4">
-                                    <h3 class="text-lg font-semibold text-white">💰 Orçamento Mensal</h3>
+                                    <h3 class="text-lg font-semibold text-white"><i class="fa-solid fa-sack-dollar"></i> Orçamento Mensal</h3>
                                     <button id="edit-budget-btn" class="btn-icon" title="Editar Orçamento">
                                         <i class="fas fa-edit"></i>
                                     </button>
@@ -1251,7 +1306,7 @@
                             </div>
 
                             <div class="glass rounded-3xl p-6 stat-card hover-scale">
-                                <h3 class="text-lg font-semibold text-white mb-4">📊 Total Gasto</h3>
+                                <h3 class="text-lg font-semibold text-white mb-4"><i class="fa-solid fa-chart-simple"></i> Total Gasto</h3>
                                 <div class="flex items-center gap-3 mb-2">
                                     <i class="fas fa-chart-line text-red-300"></i>
                                     <span id="total-expenses" class="text-2xl font-bold text-white">R$ 0,00</span>
@@ -1260,7 +1315,7 @@
                             </div>
 
                             <div class="glass rounded-3xl p-6 stat-card hover-scale">
-                                <h3 class="text-lg font-semibold text-white mb-4">💚 Saldo Restante</h3>
+                                <h3 class="text-lg font-semibold text-white mb-4"><i class="fa-solid fa-wallet"></i> Saldo Restante</h3>
                                 <div class="flex items-center gap-3 mb-2">
                                     <i id="remaining-icon" class="fas fa-wallet text-green-300"></i>
                                     <span id="remaining-budget" class="text-2xl font-bold text-green-300">R$ 5.000,00</span>
@@ -1272,15 +1327,15 @@
                         <!-- Budget Progress -->
                         <div class="glass rounded-3xl p-6 hover-scale">
                             <div class="flex items-center justify-between mb-4">
-                                <h3 class="text-lg font-semibold text-white">📈 Progresso do Orçamento</h3>
+                                <h3 id="progress-title" class="text-lg font-semibold text-white"><i class="fa-solid fa-chart-simple"></i> Progresso do Orçamento</h3>
                                 <span id="progress-percentage" class="text-white font-bold bg-white bg-opacity-20 px-3 py-1 rounded-full text-sm">0%</span>
                             </div>
                             
                             <!-- Progresso Geral -->
                             <div class="mb-6">
                                 <div class="flex justify-between text-sm mb-2">
-                                    <span class="text-white opacity-80">💰 Total Gasto</span>
-                                    <span class="text-white opacity-80">🎯 Orçamento Total</span>
+                                    <span class="text-white opacity-80"><i class="fa-solid fa-coins"></i> Total Gasto</span>
+                                    <span class="text-white opacity-80"><i class="fa-solid fa-bullseye"></i> Orçamento Total</span>
                                 </div>
                                 <div class="w-full bg-white bg-opacity-20 rounded-full h-6 overflow-hidden progress-container">
                                     <div id="budget-progress" class="h-full rounded-full bg-gradient-success transition-all duration-1000 relative progress-bar" style="width: 0%">
@@ -1291,7 +1346,7 @@
 
                             <!-- Progresso por Categoria -->
                             <div id="category-progress-section" class="space-y-4">
-                                <h4 class="text-md font-semibold text-white opacity-90 mb-3">� Metas por Categoria</h4>
+                                <h4 id="category-section-title" class="text-md font-semibold text-white opacity-90 mb-3"><i class="fa-solid fa-check"></i> Metas por Categoria</h4>
                                 <div id="category-progress-bars" class="space-y-3">
                                     <!-- Category progress bars will be populated by JavaScript -->
                                 </div>
@@ -1302,7 +1357,7 @@
                         <!-- Category Summary -->
                         <div class="glass rounded-3xl p-6">
                             <div class="flex items-center justify-between mb-4">
-                                <h3 class="text-lg font-semibold text-white">🏷️ Gastos por Categoria</h3>
+                                <h3 class="text-lg font-semibold text-white"><i class="fa-solid fa-tags"></i> Gastos por Categoria</h3>
                                 <button id="view-all-categories" class="btn-secondary text-xs px-3 py-2">
                                     <i class="fas fa-eye"></i>
                                     Ver Tudo
@@ -1316,7 +1371,7 @@
                         <!-- Recent Expenses -->
                         <div class="glass rounded-3xl p-6">
                             <div class="flex items-center justify-between mb-4">
-                                <h3 class="text-lg font-semibold text-white">🕒 Gastos Recentes</h3>
+                                <h3 class="text-lg font-semibold text-white"><i class="fa-regular fa-clock"></i> Gastos Recentes</h3>
                                 <div class="flex gap-2">
                                     <button class="btn-secondary text-xs px-3 py-2" onclick="app.switchTab('monthly')">
                                         <i class="fas fa-history"></i>
@@ -1340,7 +1395,6 @@
                     <div class="max-w-2xl mx-auto">
                         <div class="glass rounded-3xl p-8">
                             <div class="text-center mb-8">
-                                <i class="fas fa-plus-circle text-white mb-4 text-5xl"></i>
                                 <h2 class="text-3xl font-bold text-white mb-2">Adicionar Novo Gasto</h2>
                                 <p class="text-white opacity-80">Registre seus gastos para manter o controle do orçamento</p>
                             </div>
@@ -1370,49 +1424,43 @@
                                     >
                                 </div>
 
-                                <div>
-                                    <label class="block text-white font-medium mb-2">Categoria</label>
-                                    <select id="expense-category" class="form-input w-full">
-                                        <option value="Alimentação">🍽️ Alimentação</option>
-                                        <option value="Transporte">🚗 Transporte</option>
-                                        <option value="Entretenimento">🎬 Entretenimento</option>
-                                        <option value="Saúde">🏥 Saúde</option>
-                                        <option value="Educação">📚 Educação</option>
-                                        <option value="Moradia">🏠 Moradia</option>
-                                        <option value="Lazer">🎮 Lazer</option>
-                                        <option value="Compras">🛍️ Compras</option>
-                                        <option value="Poupança">💰 Poupança</option>
-                                        <option value="Outros">📦 Outros</option>
-                                    </select>
-                                </div>
+                                <!-- Campos em linha no desktop -->
+                                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                                    <div>
+                                        <label class="block text-white font-medium mb-2">Categoria</label>
+                                        <select id="expense-category" class="form-input w-full">
+                                            <option value="Alimentação">🍔 Alimentação</option>
+                                            <option value="Mercado">🛒 Mercado</option>
+                                            <option value="Lazer">🎮 Lazer</option>
+                                            <option value="Transporte">🚗 Transporte</option>
+                                            <option value="Outros">📦 Outros</option>
+                                        </select>
+                                    </div>
 
-                                <div>
-                                    <label class="block text-white font-medium mb-2">
-                                        <i class="fas fa-credit-card mr-2"></i>Forma de Pagamento
-                                    </label>
-                                    <select id="expense-payment" class="form-input w-full" required>
-                                        <option value="Dinheiro">💵 Dinheiro</option>
-                                        <option value="Cartão de Crédito">💳 Cartão de Crédito</option>
-                                        <option value="Cartão de Débito">💳 Cartão de Débito</option>
-                                        <option value="PIX">📱 PIX</option>
-                                        <option value="Transferência">🏦 Transferência Bancária</option>
-                                        <option value="Boleto">📄 Boleto</option>
-                                        <option value="Vale Alimentação">🎫 Vale Alimentação</option>
-                                        <option value="Vale Refeição">🎫 Vale Refeição</option>
-                                        <option value="Outros">❓ Outros</option>
-                                    </select>
-                                </div>
+                                    <div>
+                                        <label class="block text-white font-medium mb-2">
+                                            <i class="fas fa-credit-card mr-2"></i>Forma de Pagamento
+                                        </label>
+                                        <select id="expense-payment" class="form-input w-full" required>
+                                            <option value="Dinheiro">💵 Dinheiro</option>
+                                            <option value="Cartão de Crédito">💳 Cartão de Crédito</option>
+                                            <option value="Cartão de Débito">💳 Cartão de Débito</option>
+                                            <option value="PIX">📱 PIX</option>
+                                            <option value="Vale Alimentação">🎫 Vale</option>
+                                        </select>
+                                    </div>
 
-                                <div>
-                                    <label class="block text-white font-medium mb-2">
-                                        <i class="fas fa-calendar-day mr-2"></i>Data da Compra
-                                    </label>
-                                    <input
-                                        type="date"
-                                        id="expense-date"
-                                        class="form-input w-full"
-                                        required
-                                    >
+                                    <div>
+                                        <label class="block text-white font-medium mb-2">
+                                            <i class="fas fa-calendar-day mr-2"></i>Data da Compra
+                                        </label>
+                                        <input
+                                            type="date"
+                                            id="expense-date"
+                                            class="form-input w-full"
+                                            required
+                                        >
+                                    </div>
                                 </div>
 
                                 <button type="submit" class="btn-primary w-full">
@@ -1504,14 +1552,14 @@
                             <p class="text-white opacity-80">Escolha um modelo que se adapte ao seu perfil</p>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                             <div class="glass rounded-3xl p-6 card-hover">
                                 <h3 class="text-xl font-bold text-white mb-4">Orçamento Básico</h3>
                                 <p class="text-white opacity-80 mb-4">Para quem está começando</p>
                                 <ul class="text-white opacity-70 text-sm space-y-2 mb-6">
-                                    <li>• 50% Necessidades</li>
-                                    <li>• 30% Desejos</li>
-                                    <li>• 20% Poupança</li>
+                                    <li> 50% Necessidades</li>
+                                    <li> 30% Desejos</li>
+                                    <li> 20% Poupança</li>
                                 </ul>
                                 <button class="btn-secondary w-full" onclick="applyTemplate('basic')">
                                     Aplicar Modelo
@@ -1522,9 +1570,9 @@
                                 <h3 class="text-xl font-bold text-white mb-4">Orçamento Conservador</h3>
                                 <p class="text-white opacity-80 mb-4">Para quem quer poupar mais</p>
                                 <ul class="text-white opacity-70 text-sm space-y-2 mb-6">
-                                    <li>• 40% Necessidades</li>
-                                    <li>• 25% Desejos</li>
-                                    <li>• 35% Poupança</li>
+                                    <li> 40% Necessidades</li>
+                                    <li> 25% Desejos</li>
+                                    <li> 35% Poupança</li>
                                 </ul>
                                 <button class="btn-secondary w-full" onclick="applyTemplate('conservative')">
                                     Aplicar Modelo
@@ -1535,11 +1583,24 @@
                                 <h3 class="text-xl font-bold text-white mb-4">Orçamento Flexível</h3>
                                 <p class="text-white opacity-80 mb-4">Para quem tem renda variável</p>
                                 <ul class="text-white opacity-70 text-sm space-y-2 mb-6">
-                                    <li>• 60% Necessidades</li>
-                                    <li>• 25% Desejos</li>
-                                    <li>• 15% Poupança</li>
+                                    <li> 60% Necessidades</li>
+                                    <li> 25% Desejos</li>
+                                    <li> 15% Poupança</li>
                                 </ul>
                                 <button class="btn-secondary w-full" onclick="applyTemplate('flexible')">
+                                    Aplicar Modelo
+                                </button>
+                            </div>
+
+                            <div class="glass rounded-3xl p-6 card-hover">
+                                <h3 class="text-xl font-bold text-white mb-4">Orçamento Livre</h3>
+                                <p class="text-white opacity-80 mb-4">Sem limitações de valor</p>
+                                <ul class="text-white opacity-70 text-sm space-y-2 mb-6">
+                                    <li> Sem limite de gastos</li>
+                                    <li> Total flexibilidade</li>
+                                    <li> Apenas acompanhamento</li>
+                                </ul>
+                                <button class="btn-secondary w-full" onclick="applyTemplate('free')">
                                     Aplicar Modelo
                                 </button>
                             </div>
@@ -1558,32 +1619,32 @@
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div class="glass rounded-3xl p-6">
-                                <h3 class="text-xl font-bold text-white mb-4">📊 Controle seus Gastos</h3>
+                                <h3 class="text-xl font-bold text-white mb-4"><i class="fa-solid fa-chart-simple"></i> Controle seus Gastos</h3>
                                 <p class="text-white opacity-80">Registre todos os seus gastos diariamente para ter controle total sobre suas finanças.</p>
                             </div>
 
                             <div class="glass rounded-3xl p-6">
-                                <h3 class="text-xl font-bold text-white mb-4">💰 Reserve uma Emergência</h3>
+                                <h3 class="text-xl font-bold text-white mb-4"><i class="fa-solid fa-sack-dollar"></i> Reserve uma Emergência</h3>
                                 <p class="text-white opacity-80">Tenha sempre uma reserva de pelo menos 3-6 meses de gastos essenciais.</p>
                             </div>
 
                             <div class="glass rounded-3xl p-6">
-                                <h3 class="text-xl font-bold text-white mb-4">🎯 Defina Metas</h3>
+                                <h3 class="text-xl font-bold text-white mb-4"><i class="fa-solid fa-bullseye"></i> Defina Metas</h3>
                                 <p class="text-white opacity-80">Estabeleça objetivos financeiros claros e trabalhe para alcançá-los.</p>
                             </div>
 
                             <div class="glass rounded-3xl p-6">
-                                <h3 class="text-xl font-bold text-white mb-4">📈 Invista seu Dinheiro</h3>
+                                <h3 class="text-xl font-bold text-white mb-4"><i class="fa-solid fa-chart-line"></i> Invista seu Dinheiro</h3>
                                 <p class="text-white opacity-80">Faça seu dinheiro trabalhar para você através de investimentos inteligentes.</p>
                             </div>
 
                             <div class="glass rounded-3xl p-6">
-                                <h3 class="text-xl font-bold text-white mb-4">✂️ Corte Gastos Desnecessários</h3>
+                                <h3 class="text-xl font-bold text-white mb-4"><i class="fa-solid fa-scissors"></i> Corte Gastos Desnecessários</h3>
                                 <p class="text-white opacity-80">Revise seus gastos mensalmente e elimine aqueles que não são essenciais.</p>
                             </div>
 
                             <div class="glass rounded-3xl p-6">
-                                <h3 class="text-xl font-bold text-white mb-4">📚 Eduque-se Financeiramente</h3>
+                                <h3 class="text-xl font-bold text-white mb-4"><i class="fa-solid fa-book"></i> Eduque-se Financeiramente</h3>
                                 <p class="text-white opacity-80">Invista em conhecimento sobre finanças pessoais e investimentos.</p>
                             </div>
                         </div>
@@ -1851,7 +1912,17 @@
                 const currentMonthExpenses = this.getExpensesForMonth(new Date());
                 const totalSpent = currentMonthExpenses.reduce((sum, expense) => sum + expense.amount, 0);
                 const remaining = this.monthlyBudget - totalSpent;
-                const percentage = Math.min(100, Math.round((totalSpent / this.monthlyBudget) * 100));
+                
+                // Verificar se é orçamento livre (sem metas definidas)
+                const isFreeMode = Object.keys(this.categoryGoals).length === 0;
+                
+                let percentage;
+                if (isFreeMode) {
+                    // No modo livre, a barra sempre mostra 100% (sem limitação)
+                    percentage = 100;
+                } else {
+                    percentage = Math.min(100, Math.round((totalSpent / this.monthlyBudget) * 100));
+                }
 
                 // Update displays
                 document.getElementById('monthly-budget').textContent = this.formatCurrency(this.monthlyBudget);
@@ -1860,12 +1931,35 @@
                 document.getElementById('expenses-count-display').textContent = `${currentMonthExpenses.length} gastos registrados`;
                 
                 // Update progress bar and percentage
-                document.getElementById('budget-progress').style.width = `${percentage}%`;
-                document.getElementById('progress-percentage').textContent = `${percentage}%`;
+                const progressBar = document.getElementById('budget-progress');
+                progressBar.style.width = `${percentage}%`;
+                
+                // Alterar cor da barra baseada no modo
+                if (isFreeMode) {
+                    progressBar.className = 'h-full rounded-full bg-gradient-to-r from-blue-400 to-purple-500 transition-all duration-1000 relative progress-bar';
+                } else {
+                    progressBar.className = 'h-full rounded-full bg-gradient-success transition-all duration-1000 relative progress-bar';
+                }
+                
+                document.getElementById('progress-percentage').textContent = isFreeMode ? '∞' : `${percentage}%`;
+                
+                // Update progress title
+                const progressTitle = document.getElementById('progress-title');
+                const categorySectionTitle = document.getElementById('category-section-title');
+                
+                if (isFreeMode) {
+                    progressTitle.innerHTML = '<i class="fas fa-star"></i> Acompanhamento Livre';
+                    categorySectionTitle.innerHTML = '<i class="fas fa-chart-pie"></i> Distribuição por Categoria';
+                } else {
+                    progressTitle.innerHTML = '<i class="fas fa-chart-simple"></i> Progresso do Orçamento';
+                    categorySectionTitle.innerHTML = '<i class="fa-solid fa-check"></i> Metas por Categoria';
+                }
                 
                 // Update budget status
                 const statusEl = document.getElementById('budget-status');
-                if (remaining > 0) {
+                if (isFreeMode) {
+                    statusEl.textContent = 'Modo Livre Ativo';
+                } else if (remaining > 0) {
                     statusEl.textContent = `${Math.round((remaining / this.monthlyBudget) * 100)}% disponível`;
                 } else {
                     statusEl.textContent = `${Math.round(Math.abs(remaining / this.monthlyBudget) * 100)}% excedido`;
@@ -1875,7 +1969,10 @@
                 const remainingEl = document.getElementById('remaining-budget');
                 const iconEl = document.getElementById('remaining-icon');
                 
-                if (remaining > this.monthlyBudget * 0.2) {
+                if (isFreeMode) {
+                    remainingEl.className = 'text-2xl font-bold text-blue-300';
+                    iconEl.className = 'fas fa-star text-blue-300';
+                } else if (remaining > this.monthlyBudget * 0.2) {
                     remainingEl.className = 'text-2xl font-bold text-green-300';
                     iconEl.className = 'fas fa-arrow-up text-green-300';
                 } else if (remaining >= 0) {
@@ -1888,7 +1985,7 @@
 
                 this.updateCategorySummary();
                 this.updateRecentExpenses();
-                this.updateProgressBars();
+                this.updateProgressBars(isFreeMode);
                 this.initLucideIcons();
             }
 
@@ -1912,10 +2009,9 @@
 
                 const categoryIcons = {
                     'Alimentação': '🍽️',
-                    'Transporte': '🚗',
-                    'Entretenimento': '🎬',
-                    'Saúde': '🏥',
-                    'Educação': '📚',
+                    'Mercado': '�',
+                    'Lazer': '�',
+                    'Transporte': '�',
                     'Outros': '📦'
                 };
 
@@ -1957,10 +2053,9 @@
 
                 const categoryIcons = {
                     'Alimentação': '🍽️',
-                    'Transporte': '🚗',
-                    'Entretenimento': '🎬',
-                    'Saúde': '🏥',
-                    'Educação': '📚',
+                    'Mercado': '�',
+                    'Lazer': '�',
+                    'Transporte': '�',
                     'Outros': '📦'
                 };
 
@@ -1973,10 +2068,10 @@
                                 <p class="text-white opacity-70 text-sm">${expense.category} • ${expense.paymentMethod || 'N/A'} • ${this.formatDate(expense.date)}</p>
                             </div>
                         </div>
-                        <div class="text-right">
+                        <div class="text-right flex items-center gap-3">
                             <p class="text-white font-bold">${this.formatCurrency(expense.amount)}</p>
-                            <button class="text-red-300 hover:text-red-400 text-sm" onclick="app.deleteExpense(${expense.id})">
-                                Excluir
+                            <button class="btn-delete" onclick="app.deleteExpense(${expense.id})" title="Excluir gasto">
+                                <i class="fas fa-trash"></i>
                             </button>
                         </div>
                     </div>
@@ -2018,10 +2113,9 @@
 
                 const categoryIcons = {
                     'Alimentação': '🍽️',
-                    'Transporte': '🚗',
-                    'Entretenimento': '🎬',
-                    'Saúde': '🏥',
-                    'Educação': '📚',
+                    'Mercado': '�',
+                    'Lazer': '�',
+                    'Transporte': '�',
                     'Outros': '📦'
                 };
 
@@ -2036,10 +2130,10 @@
                                     <p class="text-white opacity-70 text-sm">${expense.category} • ${expense.paymentMethod || 'N/A'} • ${this.formatDate(expense.date)}</p>
                                 </div>
                             </div>
-                            <div class="text-right">
+                            <div class="text-right flex items-center gap-3">
                                 <p class="text-white font-bold">${this.formatCurrency(expense.amount)}</p>
-                                <button class="text-red-300 hover:text-red-400 text-sm" onclick="app.deleteExpense(${expense.id})">
-                                    Excluir
+                                <button class="btn-delete" onclick="app.deleteExpense(${expense.id})" title="Excluir gasto">
+                                    <i class="fas fa-trash"></i>
                                 </button>
                             </div>
                         </div>
@@ -2275,10 +2369,9 @@
                 const totalAmount = Object.values(categoryTotals).reduce((sum, cat) => sum + cat.total, 0);
                 const categoryIcons = {
                     'Alimentação': '🍽️',
-                    'Transporte': '🚗',
-                    'Entretenimento': '🎬',
-                    'Saúde': '🏥',
-                    'Educação': '📚',
+                    'Mercado': '�',
+                    'Lazer': '�',
+                    'Transporte': '�',
                     'Outros': '📦'
                 };
 
@@ -2330,34 +2423,78 @@
                     return;
                 }
 
-                // Create CSV content
-                const headers = ['Data', 'Descrição', 'Categoria', 'Forma de Pagamento', 'Valor'];
+                // Função para escapar aspas duplas no CSV
+                const escapeCSV = (field) => {
+                    if (field === null || field === undefined) return '';
+                    const str = String(field);
+                    // Se contém vírgula, quebra de linha ou aspas, precisa ser envolvido em aspas
+                    if (str.includes(',') || str.includes('\n') || str.includes('"')) {
+                        // Escapa aspas duplas duplicando-as
+                        return `"${str.replace(/"/g, '""')}"`;
+                    }
+                    return str;
+                };
+
+                // Create CSV content with proper formatting
+                const headers = ['Data', 'Descrição', 'Categoria', 'Forma de Pagamento', 'Valor (R$)'];
+                
+                // Ordenar gastos por data (mais recente primeiro)
+                const sortedExpenses = [...this.expenses].sort((a, b) => new Date(b.date) - new Date(a.date));
+                
+                // Criar linhas de dados dos gastos
+                const expenseRows = sortedExpenses.map(expense => [
+                    escapeCSV(expense.date),
+                    escapeCSV(expense.description),
+                    escapeCSV(expense.category),
+                    escapeCSV(expense.paymentMethod || 'N/A'),
+                    escapeCSV(expense.amount.toFixed(2).replace('.', ','))
+                ].join(','));
+
+                // Calcular estatísticas
+                const totalExpenses = this.expenses.reduce((sum, exp) => sum + exp.amount, 0);
+                const expensesByCategory = this.expenses.reduce((acc, exp) => {
+                    acc[exp.category] = (acc[exp.category] || 0) + exp.amount;
+                    return acc;
+                }, {});
+
+                // Criar linhas de estatísticas
+                const statsRows = [
+                    '', // Linha em branco
+                    escapeCSV('RESUMO FINANCEIRO') + ',,,,',
+                    escapeCSV('Total de Gastos') + `,,,,${escapeCSV('R$ ' + totalExpenses.toFixed(2).replace('.', ','))}`,
+                    '', // Linha em branco
+                    escapeCSV('GASTOS POR CATEGORIA') + ',,,,',
+                    ...Object.entries(expensesByCategory)
+                        .sort(([,a], [,b]) => b - a) // Ordenar por valor decrescente
+                        .map(([category, amount]) => 
+                            `${escapeCSV(category)},,,,${escapeCSV('R$ ' + amount.toFixed(2).replace('.', ','))}`
+                        ),
+                    '', // Linha em branco
+                    escapeCSV(`Relatório gerado em: ${new Date().toLocaleString('pt-BR')}`) + ',,,,'
+                ];
+
+                // Montar conteúdo CSV completo
                 const csvContent = [
-                    headers.join(','),
-                    ...this.expenses.map(expense => [
-                        expense.date,
-                        `"${expense.description}"`,
-                        expense.category,
-                        expense.paymentMethod || 'N/A',
-                        expense.amount.toFixed(2)
-                    ].join(','))
+                    headers.map(escapeCSV).join(','),
+                    ...expenseRows,
+                    ...statsRows
                 ].join('\n');
 
-                // Create and download file
+                // Create and download file with UTF-8 BOM for proper Excel encoding
                 const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
                 const link = document.createElement('a');
                 const url = URL.createObjectURL(blob);
                 link.setAttribute('href', url);
-                link.setAttribute('download', `gastos_budget_control_${new Date().toISOString().split('T')[0]}.csv`);
+                link.setAttribute('download', `controle_gastos_${new Date().toISOString().split('T')[0]}.csv`);
                 link.style.visibility = 'hidden';
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
 
-                this.showToast('Arquivo Excel exportado com sucesso! 📊', 'success');
+                this.showToast('✅ Planilha exportada com dados organizados por colunas!', 'success');
             }
 
-            updateProgressBars() {
+            updateProgressBars(isFreeMode = false) {
                 console.log('🎯 Atualizando barras de progresso...');
                 const progressContainer = document.getElementById('category-progress-bars');
                 
@@ -2369,15 +2506,20 @@
                 console.log('📊 Metas configuradas:', this.categoryGoals);
                 
                 if (Object.keys(this.categoryGoals).length === 0) {
-                    progressContainer.innerHTML = `
-                        <div class="text-center text-white opacity-70 py-6">
-                            <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-white bg-opacity-10 flex items-center justify-center">
-                                <i class="fas fa-bullseye text-2xl text-white opacity-50"></i>
+                    if (isFreeMode) {
+                        // No modo livre, mostrar barras das categorias com gastos
+                        this.showFreeModeProgressBars(progressContainer);
+                    } else {
+                        progressContainer.innerHTML = `
+                            <div class="text-center text-white opacity-70 py-6">
+                                <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-white bg-opacity-10 flex items-center justify-center">
+                                    <i class="fas fa-bullseye text-2xl text-white opacity-50"></i>
+                                </div>
+                                <p class="font-medium mb-1">Nenhuma meta configurada</p>
+                                <p class="text-sm opacity-80">Vá para "Modelos" e escolha um modelo de orçamento</p>
                             </div>
-                            <p class="font-medium mb-1">Nenhuma meta configurada</p>
-                            <p class="text-sm opacity-80">Vá para "Modelos" e escolha um modelo de orçamento</p>
-                        </div>
-                    `;
+                        `;
+                    }
                     return;
                 }
 
@@ -2443,17 +2585,141 @@
                 this.initLucideIcons();
             }
 
+            showCategoryChart(container) {
+                console.log('📊 Mostrando gráfico de categorias no modo livre...');
+                
+                const currentMonthExpenses = this.getExpensesForMonth(new Date());
+                const categoryTotals = {};
+
+                // Calcular totais por categoria
+                currentMonthExpenses.forEach(expense => {
+                    if (!categoryTotals[expense.category]) {
+                        categoryTotals[expense.category] = 0;
+                    }
+                    categoryTotals[expense.category] += expense.amount;
+                });
+
+                if (Object.keys(categoryTotals).length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center text-white opacity-70 py-6">
+                            <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-white bg-opacity-10 flex items-center justify-center">
+                                <i class="fas fa-chart-pie text-2xl text-white opacity-50"></i>
+                            </div>
+                            <p class="font-medium mb-1">Nenhum gasto registrado</p>
+                            <p class="text-sm opacity-80">Adicione alguns gastos para ver o gráfico</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const totalAmount = Object.values(categoryTotals).reduce((sum, amount) => sum + amount, 0);
+                const sortedCategories = Object.entries(categoryTotals).sort(([,a], [,b]) => b - a);
+
+                let chartHTML = '';
+                
+                sortedCategories.forEach(([category, amount]) => {
+                    const percentage = ((amount / totalAmount) * 100).toFixed(1);
+                    const categoryIcon = this.getCategoryIcon(category);
+                    
+                    chartHTML += `
+                        <div class="mb-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-2">
+                                    ${categoryIcon}
+                                    <span class="text-white font-medium text-sm">${category}</span>
+                                </div>
+                                <span class="text-white font-bold px-2 py-1 rounded-full text-xs progress-badge-normal">${percentage}%</span>
+                            </div>
+                            <div class="w-full bg-white bg-opacity-20 rounded-full h-6 mb-2 overflow-hidden progress-container">
+                                <div class="h-full rounded-full bg-gradient-to-r from-blue-400 to-purple-500 transition-all duration-1000 relative progress-bar" style="width: ${percentage}%">
+                                    <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-30"></div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between text-sm text-white opacity-80">
+                                <span>${this.formatCurrency(amount)}</span>
+                                <span>${percentage}% do total</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = chartHTML;
+            }
+
+            showFreeModeProgressBars(container) {
+                console.log('📊 Mostrando barras de progresso no modo livre...');
+                
+                const currentMonthExpenses = this.getExpensesForMonth(new Date());
+                const categoryTotals = {};
+
+                // Calcular totais por categoria
+                currentMonthExpenses.forEach(expense => {
+                    if (!categoryTotals[expense.category]) {
+                        categoryTotals[expense.category] = 0;
+                    }
+                    categoryTotals[expense.category] += expense.amount;
+                });
+
+                if (Object.keys(categoryTotals).length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center text-white opacity-70 py-6">
+                            <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-white bg-opacity-10 flex items-center justify-center">
+                                <i class="fas fa-chart-pie text-2xl text-white opacity-50"></i>
+                            </div>
+                            <p class="font-medium mb-1">Nenhum gasto registrado</p>
+                            <p class="text-sm opacity-80">Adicione alguns gastos para ver as categorias</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Definir todas as categorias principais
+                const allCategories = [
+                    'Alimentação', 'Mercado', 'Lazer', 'Transporte', 'Outros'
+                ];
+
+                let progressHTML = '';
+                
+                // Mostrar todas as categorias (com e sem gastos)
+                allCategories.forEach(category => {
+                    const amount = categoryTotals[category] || 0;
+                    const categoryIcon = this.getCategoryIcon(category);
+                    
+                    // Para o modo livre, vamos usar uma barra que sempre mostra o valor gasto
+                    // A barra será proporcional ao valor gasto (100% = maior gasto)
+                    const maxAmount = Math.max(...Object.values(categoryTotals), 1);
+                    const percentage = amount > 0 ? Math.max(5, Math.round((amount / maxAmount) * 100)) : 0;
+                    
+                    progressHTML += `
+                        <div class="mb-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-2">
+                                    ${categoryIcon}
+                                    <span class="text-white font-medium text-sm">${category}</span>
+                                </div>
+                                <span class="text-white font-bold px-2 py-1 rounded-full text-xs progress-badge-normal">${this.formatCurrency(amount)}</span>
+                            </div>
+                            <div class="w-full bg-white bg-opacity-20 rounded-full h-6 mb-2 overflow-hidden progress-container">
+                                <div class="h-full rounded-full bg-gradient-to-r from-blue-400 to-purple-500 transition-all duration-1000 relative progress-bar" style="width: ${percentage}%">
+                                    <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-30"></div>
+                                </div>
+                            </div>
+                            <div class="flex justify-between text-sm text-white opacity-80">
+                                <span>Gasto: ${this.formatCurrency(amount)}</span>
+                                <span>${amount > 0 ? 'Categoria ativa' : 'Sem gastos'}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = progressHTML;
+            }
+
             getCategoryIcon(category) {
                 const icons = {
                     'Alimentação': '<i class="fas fa-utensils text-orange-400"></i>',
-                    'Moradia': '<i class="fas fa-home text-blue-400"></i>',
-                    'Transporte': '<i class="fas fa-car text-green-400"></i>',
+                    'Mercado': '<i class="fas fa-shopping-cart text-green-400"></i>',
                     'Lazer': '<i class="fas fa-gamepad text-purple-400"></i>',
-                    'Compras': '<i class="fas fa-shopping-bag text-pink-400"></i>',
-                    'Poupança': '<i class="fas fa-piggy-bank text-yellow-400"></i>',
-                    'Saúde': '<i class="fas fa-heartbeat text-red-400"></i>',
-                    'Educação': '<i class="fas fa-graduation-cap text-indigo-400"></i>',
-                    'Entretenimento': '<i class="fas fa-film text-cyan-400"></i>',
+                    'Transporte': '<i class="fas fa-car text-blue-400"></i>',
                     'Outros': '<i class="fas fa-box text-gray-400"></i>'
                 };
                 return icons[category] || '<i class="fas fa-box text-gray-400"></i>';
@@ -2562,40 +2828,42 @@
             
             switch (templateType) {
                 case 'basic':
-                    newBudget = prompt('Digite sua renda mensal para aplicar o modelo básico (50/30/20):');
-                    message = 'Modelo Básico aplicado: 50% necessidades, 30% desejos, 20% poupança';
+                    newBudget = prompt('Digite sua renda mensal para aplicar o modelo básico:');
+                    message = 'Modelo Básico aplicado: distribuição equilibrada';
                     categoryGoals = {
-                        'Alimentação': 0.25,
-                        'Moradia': 0.20,
-                        'Transporte': 0.05,
+                        'Alimentação': 0.30,
+                        'Mercado': 0.25,
+                        'Transporte': 0.20,
                         'Lazer': 0.15,
-                        'Compras': 0.15,
-                        'Poupança': 0.20
+                        'Outros': 0.10
                     };
                     break;
                 case 'conservative':
-                    newBudget = prompt('Digite sua renda mensal para aplicar o modelo conservador (40/25/35):');
-                    message = 'Modelo Conservador aplicado: 40% necessidades, 25% desejos, 35% poupança';
+                    newBudget = prompt('Digite sua renda mensal para aplicar o modelo conservador:');
+                    message = 'Modelo Conservador aplicado: foco em essenciais';
                     categoryGoals = {
-                        'Alimentação': 0.20,
-                        'Moradia': 0.15,
-                        'Transporte': 0.05,
+                        'Alimentação': 0.25,
+                        'Mercado': 0.30,
+                        'Transporte': 0.25,
                         'Lazer': 0.10,
-                        'Compras': 0.15,
-                        'Poupança': 0.35
+                        'Outros': 0.10
                     };
                     break;
                 case 'flexible':
-                    newBudget = prompt('Digite sua renda mensal para aplicar o modelo flexível (60/25/15):');
-                    message = 'Modelo Flexível aplicado: 60% necessidades, 25% desejos, 15% poupança';
+                    newBudget = prompt('Digite sua renda mensal para aplicar o modelo flexível:');
+                    message = 'Modelo Flexível aplicado: mais liberdade para lazer';
                     categoryGoals = {
-                        'Alimentação': 0.30,
-                        'Moradia': 0.25,
-                        'Transporte': 0.05,
-                        'Lazer': 0.15,
-                        'Compras': 0.10,
-                        'Poupança': 0.15
+                        'Alimentação': 0.25,
+                        'Mercado': 0.20,
+                        'Transporte': 0.15,
+                        'Lazer': 0.25,
+                        'Outros': 0.15
                     };
+                    break;
+                case 'free':
+                    newBudget = prompt('Digite um valor de referência (opcional) - o orçamento livre não terá limitações:') || 999999;
+                    message = 'Modelo Livre aplicado: Sem limitações de gastos, apenas acompanhamento';
+                    categoryGoals = {};
                     break;
             }
 
@@ -2616,7 +2884,8 @@
                 
                 // Força atualização das barras após um pequeno delay
                 setTimeout(() => {
-                    app.updateProgressBars();
+                    const isFreeMode = Object.keys(app.categoryGoals).length === 0;
+                    app.updateProgressBars(isFreeMode);
                 }, 100);
                 
                 app.showToast(message + ' - Metas configuradas automaticamente!', 'success');
