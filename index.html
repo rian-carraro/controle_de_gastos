@@ -1605,7 +1605,7 @@
                             <p class="text-white opacity-80">Escolha um modelo que se adapte ao seu perfil</p>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
                             <div class="glass rounded-3xl p-6 card-hover">
                                 <h3 class="text-xl font-bold text-white mb-4">Orçamento Básico</h3>
                                 <p class="text-white opacity-80 mb-4">Para quem está começando</p>
@@ -1655,6 +1655,22 @@
                                 </ul>
                                 <button class="btn-secondary w-full" onclick="applyTemplate('free')">
                                     Aplicar Modelo
+                                </button>
+                            </div>
+
+                            <div class="glass rounded-3xl p-6 card-hover">
+                                <h3 class="text-xl font-bold text-white mb-4">
+                                    Metas Personalizadas
+                                </h3>
+                                <p class="text-white opacity-80 mb-4">Metas baseadas no seu salário</p>
+                                <ul class="text-white opacity-70 text-sm space-y-2 mb-6">
+                                    <li> Percentuais sugeridos</li>
+                                    <li> Totalmente customizável</li>
+                                    <li> Metas inteligentes</li>
+                                </ul>
+                                <button class="btn-secondary w-full" onclick="applyTemplate('custom_goals')">
+                                    <i class="fa-solid fa-cog mr-2"></i>
+                                    Configurar Metas
                                 </button>
                             </div>
                         </div>
@@ -1789,11 +1805,25 @@
                     console.log('🎯 Metas por categoria carregadas');
                 }
 
-                if (savedBudget) {
+                // Verificar se existe orçamento configurado por fontes de renda
+                const savedIncomes = localStorage.getItem('monthlyIncomes');
+                if (savedIncomes) {
+                    const incomes = JSON.parse(savedIncomes);
+                    const totalFromIncomes = incomes.total || (incomes.salary || 0) + (incomes.foodVoucher || 0) + (incomes.extraIncome || 0);
+                    if (totalFromIncomes > 0) {
+                        this.monthlyBudget = totalFromIncomes;
+                        console.log('💰 Orçamento carregado das fontes de renda:', this.formatCurrency(this.monthlyBudget));
+                    }
+                } else if (savedBudget) {
                     this.monthlyBudget = parseFloat(savedBudget);
+                    console.log('💰 Orçamento carregado do localStorage:', this.formatCurrency(this.monthlyBudget));
                 } else {
+                    console.log('💰 Usando orçamento padrão:', this.formatCurrency(this.monthlyBudget));
                     this.saveBudget();
                 }
+                
+                // Garantir que o orçamento esteja salvo corretamente após carregar
+                this.saveBudget();
             }
 
             saveExpenses() {
@@ -1966,10 +1996,14 @@
 
             updateDashboard() {
                 console.log('📊 Atualizando dashboard...');
+                console.log('💰 Orçamento atual para cálculo:', this.formatCurrency(this.monthlyBudget));
 
                 const currentMonthExpenses = this.getExpensesForMonth(new Date());
                 const totalSpent = currentMonthExpenses.reduce((sum, expense) => sum + expense.amount, 0);
                 const remaining = this.monthlyBudget - totalSpent;
+                
+                console.log('💸 Total gasto no mês:', this.formatCurrency(totalSpent));
+                console.log('💰 Restante:', this.formatCurrency(remaining));
                 
                 // Verificar se é orçamento livre (sem metas definidas)
                 const isFreeMode = Object.keys(this.categoryGoals).length === 0;
@@ -1981,6 +2015,8 @@
                 } else {
                     percentage = Math.min(100, Math.round((totalSpent / this.monthlyBudget) * 100));
                 }
+
+                console.log('📊 Percentual calculado:', percentage + '%');
 
                 // Update displays
                 document.getElementById('monthly-budget').textContent = this.formatCurrency(this.monthlyBudget);
@@ -2275,7 +2311,7 @@
                 const extraIncome = savedIncomes.extraIncome || 0;
 
                 this.showModal(
-                    'Configurar Orçamento Mensal',
+                    '<i class="fa-solid fa-sack-dollar"></i>  Configurar Orçamento Mensal',
                     `
                         <div class="space-y-4">
                             <div class="bg-white/10 rounded-lg p-4 mb-4">
@@ -2336,26 +2372,10 @@
                                     </span>
                                 </div>
                             </div>
-                            
-                            <!-- Atualizar total em tempo real será feito após abrir o modal -->
+
                         </div>
                     `,
                     () => {
-                        // Adiciona o listener para atualizar o total após o modal ser exibido
-                        setTimeout(() => {
-                            const updateTotal = () => {
-                                const salaryVal = parseFloat(document.getElementById('salary-input').value.replace(',', '.')) || 0;
-                                const foodVal = parseFloat(document.getElementById('food-voucher-input').value.replace(',', '.')) || 0;
-                                const extraVal = parseFloat(document.getElementById('extra-income-input').value.replace(',', '.')) || 0;
-                                const total = salaryVal + foodVal + extraVal;
-                                document.getElementById('total-budget-display').textContent = 
-                                    'R$ ' + total.toFixed(2).replace('.', ',');
-                            };
-                            document.getElementById('salary-input').addEventListener('input', updateTotal);
-                            document.getElementById('food-voucher-input').addEventListener('input', updateTotal);
-                            document.getElementById('extra-income-input').addEventListener('input', updateTotal);
-                        }, 100);
-
                         const salary = parseFloat(document.getElementById('salary-input').value.replace(',', '.')) || 0;
                         const foodVoucher = parseFloat(document.getElementById('food-voucher-input').value.replace(',', '.')) || 0;
                         const extraIncome = parseFloat(document.getElementById('extra-income-input').value.replace(',', '.')) || 0;
@@ -2384,6 +2404,56 @@
                         this.showToast('✅ Orçamento configurado com sucesso!', 'success');
                     }
                 );
+                
+                // Configurar atualização automática do total
+                setTimeout(() => {
+                    const updateTotal = () => {
+                        try {
+                            const salaryInput = document.getElementById('salary-input');
+                            const foodInput = document.getElementById('food-voucher-input');
+                            const extraInput = document.getElementById('extra-income-input');
+                            const displayEl = document.getElementById('total-budget-display');
+                            
+                            if (!salaryInput || !foodInput || !extraInput || !displayEl) {
+                                console.log('Elementos não encontrados para atualização automática');
+                                return;
+                            }
+                            
+                            const salaryVal = parseFloat(salaryInput.value.replace(',', '.')) || 0;
+                            const foodVal = parseFloat(foodInput.value.replace(',', '.')) || 0;
+                            const extraVal = parseFloat(extraInput.value.replace(',', '.')) || 0;
+                            const total = salaryVal + foodVal + extraVal;
+                            
+                            displayEl.textContent = 'R$ ' + total.toFixed(2).replace('.', ',');
+                            console.log('Total atualizado:', total);
+                        } catch (error) {
+                            console.error('Erro na atualização automática:', error);
+                        }
+                    };
+                    
+                    const salaryInput = document.getElementById('salary-input');
+                    const foodInput = document.getElementById('food-voucher-input');
+                    const extraInput = document.getElementById('extra-income-input');
+                    
+                    if (salaryInput && foodInput && extraInput) {
+                        console.log('Configurando event listeners para atualização automática');
+                        
+                        // Remover listeners existentes para evitar duplicação
+                        salaryInput.removeEventListener('input', updateTotal);
+                        foodInput.removeEventListener('input', updateTotal);
+                        extraInput.removeEventListener('input', updateTotal);
+                        
+                        // Adicionar novos listeners
+                        salaryInput.addEventListener('input', updateTotal);
+                        foodInput.addEventListener('input', updateTotal);
+                        extraInput.addEventListener('input', updateTotal);
+                        
+                        // Atualização inicial
+                        updateTotal();
+                    } else {
+                        console.log('Não foi possível encontrar os campos de entrada');
+                    }
+                }, 500); // Aumentar o tempo para garantir que o modal esteja renderizado
             }
 
             showIncomesDetail() {
@@ -2396,7 +2466,7 @@
                 // Se não há dados salvos, mostrar apenas o total
                 if (salary === 0 && foodVoucher === 0 && extraIncome === 0) {
                     this.showModal(
-                        '💰 Detalhamento do Orçamento',
+                        '<i class="fa-solid fa-sack-dollar mr-2"></i>Detalhamento do Orçamento',
                         `
                             <div class="text-center space-y-4">
                                 <div class="bg-blue-500/20 rounded-lg p-4 border border-blue-400/30">
@@ -2418,13 +2488,13 @@
                 }
 
                 this.showModal(
-                    '💰 Detalhamento das Rendas',
+                    '<i class="fa-solid fa-sack-dollar mr-2"></i>Detalhamento das Rendas',
                     `
                         <div class="space-y-4">
                             ${salary > 0 ? `
                                 <div class="flex items-center justify-between p-3 bg-white/10 rounded-lg">
                                     <div class="flex items-center">
-                                        <i class="fa-solid fa-briefcase mr-3 text-blue-400"></i>
+                                        <i class="fa-solid fa-briefcase mr-6 text-blue-400"></i>
                                         <span class="text-white font-medium">Salário</span>
                                     </div>
                                     <span class="text-lg font-semibold text-green-300">
@@ -2436,11 +2506,11 @@
                             ${foodVoucher > 0 ? `
                                 <div class="flex items-center justify-between p-3 bg-white/10 rounded-lg">
                                     <div class="flex items-center">
-                                        <i class="fa-solid fa-utensils mr-3 text-orange-400"></i>
+                                        <i class="fa-solid fa-utensils mr-4 text-orange-400"></i>
                                         <span class="text-white font-medium">Vale Alimentação</span>
                                     </div>
-                                    <span class="text-lg font-semibold text-green-300">
-                                        ${this.formatCurrency(foodVoucher)}
+                                    <span class="text-lg font-semibold text-green-300"> 
+                                         ${this.formatCurrency(foodVoucher)}
                                     </span>
                                 </div>
                             ` : ''}
@@ -2448,11 +2518,11 @@
                             ${extraIncome > 0 ? `
                                 <div class="flex items-center justify-between p-3 bg-white/10 rounded-lg">
                                     <div class="flex items-center">
-                                        <i class="fa-solid fa-piggy-bank mr-3 text-purple-400"></i>
+                                        <i class="fa-solid fa-piggy-bank mr-4 text-purple-400"></i>
                                         <span class="text-white font-medium">Renda Extra</span>
                                     </div>
                                     <span class="text-lg font-semibold text-green-300">
-                                        ${this.formatCurrency(extraIncome)}
+                                         ${this.formatCurrency(extraIncome)}
                                     </span>
                                 </div>
                             ` : ''}
@@ -2460,7 +2530,7 @@
                             <div class="border-t border-white/20 pt-4 mt-4">
                                 <div class="flex items-center justify-between p-3 bg-gradient-to-r from-green-500/20 to-emerald-500/20 rounded-lg border border-green-400/30">
                                     <div class="flex items-center">
-                                        <i class="fa-solid fa-calculator mr-3 text-green-400"></i>
+                                        <i class="fa-solid fa-calculator mr-4 text-green-400"></i>
                                         <span class="text-white font-bold">Total do Orçamento</span>
                                     </div>
                                     <span class="text-xl font-bold text-green-300">
@@ -2621,7 +2691,7 @@
                     `
                         <div class="space-y-4">
                             <div class="text-center mb-4">
-                                <h4 class="text-white font-bold text-lg">📊 Gastos por Categoria</h4>
+                                <h4 class="text-white font-bold text-lg"><i class="fa-solid fa-chart-simple"></i> Gastos por Categoria</h4>
                                 <p class="text-white opacity-80 text-sm">Total gasto: ${this.formatCurrency(totalAmount)}</p>
                             </div>
                             
@@ -2801,7 +2871,7 @@
                                 <span class="text-white font-bold px-2 py-1 rounded-full text-xs ${isOverBudget && category !== 'Poupança' ? 'progress-badge-danger' : 'progress-badge-normal'}">${percentage}%</span>
                             </div>
                             <div class="w-full bg-white bg-opacity-20 rounded-full h-6 mb-2 overflow-hidden progress-container">
-                                <div class="h-full rounded-full transition-all duration-1000 relative progress-bar ${progressColor}" style="width: ${Math.min(100, percentage)}%">
+                                <div class="h-full rounded-full transition-all duration-1000 relative progress-bar " style="width: 0%" data-progress-color="${progressColor}" data-progress-width="${Math.min(100, percentage)}">
                                     <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-30"></div>
                                 </div>
                             </div>
@@ -3042,7 +3112,7 @@
             }
 
             showModal(title, bodyHTML, callback) {
-                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-title').innerHTML = title;
                 document.getElementById('modal-body-content').innerHTML = bodyHTML;
                 document.getElementById('modal-overlay').classList.remove('hidden');
                 this.modalCallback = callback;
@@ -3065,11 +3135,18 @@
 
         // Global functions for template buttons
         function applyTemplate(templateType) {
-            let newBudget, message, categoryGoals;
+            let message, categoryGoals;
+            
+            // Usar o orçamento já configurado ao invés de pedir novo valor
+            const currentBudget = app.monthlyBudget;
+            
+            if (!currentBudget || currentBudget <= 0) {
+                app.showToast('⚠️ Configure primeiro seu orçamento mensal antes de aplicar um modelo!', 'error');
+                return;
+            }
             
             switch (templateType) {
                 case 'basic':
-                    newBudget = prompt('Digite sua renda mensal para aplicar o modelo básico:');
                     message = 'Modelo Básico aplicado: distribuição equilibrada';
                     categoryGoals = {
                         'Alimentação': 0.30,
@@ -3080,7 +3157,6 @@
                     };
                     break;
                 case 'conservative':
-                    newBudget = prompt('Digite sua renda mensal para aplicar o modelo conservador:');
                     message = 'Modelo Conservador aplicado: foco em essenciais';
                     categoryGoals = {
                         'Alimentação': 0.25,
@@ -3091,7 +3167,6 @@
                     };
                     break;
                 case 'flexible':
-                    newBudget = prompt('Digite sua renda mensal para aplicar o modelo flexível:');
                     message = 'Modelo Flexível aplicado: mais liberdade para lazer';
                     categoryGoals = {
                         'Alimentação': 0.25,
@@ -3102,35 +3177,227 @@
                     };
                     break;
                 case 'free':
-                    newBudget = prompt('Digite um valor de referência (opcional) - o orçamento livre não terá limitações:') || 999999;
                     message = 'Modelo Livre aplicado: Sem limitações de gastos, apenas acompanhamento';
                     categoryGoals = {};
                     break;
+                case 'custom_goals':
+                    showCustomGoalsModal();
+                    return; // Não continua a execução aqui, será tratado no modal
             }
 
-            if (newBudget && !isNaN(newBudget) && parseFloat(newBudget) > 0) {
-                const budget = parseFloat(newBudget);
-                app.monthlyBudget = budget;
-                
-                // Configurar metas por categoria
-                app.categoryGoals = {};
-                for (const [category, percentage] of Object.entries(categoryGoals)) {
-                    app.categoryGoals[category] = budget * percentage;
-                }
-                
-                console.log('🎯 Metas aplicadas pelo template:', app.categoryGoals);
-                
-                app.saveBudget();
-                app.updateDashboard();
-                
-                // Força atualização das barras após um pequeno delay
-                setTimeout(() => {
-                    const isFreeMode = Object.keys(app.categoryGoals).length === 0;
-                    app.updateProgressBars(isFreeMode);
-                }, 100);
-                
-                app.showToast(message + ' - Metas configuradas automaticamente!', 'success');
+            // Configurar metas por categoria usando o orçamento atual
+            app.categoryGoals = {};
+            for (const [category, percentage] of Object.entries(categoryGoals)) {
+                app.categoryGoals[category] = currentBudget * percentage;
             }
+            
+            console.log('🎯 Metas aplicadas pelo template:', app.categoryGoals);
+            console.log('💰 Orçamento utilizado:', app.formatCurrency(currentBudget));
+                
+            app.saveBudget();
+            app.updateDashboard();
+            
+            // Força atualização das barras após um pequeno delay
+            setTimeout(() => {
+                const isFreeMode = Object.keys(app.categoryGoals).length === 0;
+                app.updateProgressBars(isFreeMode);
+            }, 100);
+            
+            app.showToast(message + ` - Metas baseadas em ${app.formatCurrency(currentBudget)}!`, 'success');
+        }
+
+        function showCustomGoalsModal() {
+            const currentBudget = app.monthlyBudget;
+            
+            if (!currentBudget || currentBudget <= 0) {
+                app.showToast('⚠️ Configure primeiro seu orçamento mensal antes de definir metas!', 'error');
+                return;
+            }
+
+            // Verificar se existem rendas configuradas separadamente
+            const savedIncomes = localStorage.getItem('monthlyIncomes');
+            let salaryAmount = currentBudget;
+            
+            if (savedIncomes) {
+                const incomes = JSON.parse(savedIncomes);
+                salaryAmount = incomes.salary || currentBudget;
+            }
+
+            // Categorias padrão com percentuais sugeridos baseados em boas práticas financeiras
+            const suggestedCategories = [
+                { name: 'Alimentação', icon: '<i class="fa-solid fa-utensils text-orange-400"></i>', suggested: 15, description: 'Restaurantes e delivery' },
+                { name: 'Mercado', icon: '<i class="fa-solid fa-shopping-cart text-green-400"></i>', suggested: 20, description: 'Compras de supermercado' },
+                { name: 'Transporte', icon: '<i class="fa-solid fa-car text-blue-400"></i>', suggested: 15, description: 'Combustível, transporte público' },
+                { name: 'Moradia', icon: '<i class="fa-solid fa-home text-purple-400"></i>', suggested: 25, description: 'Aluguel, contas da casa' },
+                { name: 'Saúde', icon: '<i class="fa-solid fa-heartbeat text-red-400"></i>', suggested: 5, description: 'Medicamentos, consultas' },
+                { name: 'Lazer', icon: '<i class="fa-solid fa-gamepad text-pink-400"></i>', suggested: 10, description: 'Entretenimento e diversão' },
+                { name: 'Poupança', icon: '<i class="fa-solid fa-piggy-bank text-yellow-400"></i>', suggested: 10, description: 'Reservas e investimentos' }
+            ];
+
+            let totalPercentage = suggestedCategories.reduce((sum, cat) => sum + cat.suggested, 0);
+
+            app.showModal(`Configurar Metas Personalizadas`,
+                `
+                    <div class="space-y-6">
+                        <div class="bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-lg p-4 border border-blue-400/30">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-white font-semibold">
+                                    <i class="fa-solid fa-sack-dollar mr-2 text-green-400"></i>
+                                    Orçamento Total Disponível
+                                </span>
+                                <span class="text-xl font-bold text-green-300">
+                                    ${app.formatCurrency(currentBudget)}
+                                </span>
+                            </div>                            
+                        </div>
+
+                        <div class="bg-white/10 rounded-lg p-2">
+                            <h4 class="text-white font-semibold mb-4 flex items-center">
+                                <i class="fa-solid fa-sliders mr-2 text-yellow-400"></i>
+                                Configure as metas por categoria
+                            </h4>
+                            
+                            <div class="space-y-4 max-h-96 overflow-y-auto mobile-scroll-container">
+                                ${suggestedCategories.map((category, index) => `
+                                    <div class="bg-white/5 rounded-lg p-3 border border-white/10">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <div class="flex items-center">
+                                                <div class="text-lg mr-5 w-6 h-6 flex items-center justify-center">${category.icon}</div>
+                                                <div>
+                                                    <span class="text-white font-medium">${category.name}</span>
+                                                    <p class="text-xs text-white/60">${category.description}</p>
+                                                </div>
+                                            </div>
+                                            <div class="text-right">
+                                                <div class="flex items-center gap-2">
+                                                    <input type="number" 
+                                                           id="percentage-${index}" 
+                                                           class="form-input w-16 text-center text-sm p-2" 
+                                                           value="${category.suggested}" 
+                                                           min="0" 
+                                                           max="100"
+                                                           onchange="updateCustomGoalValue(${index})"
+                                                           style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);">
+                                                    <span class="text-white text-sm">%</span>
+                                                </div>
+                                                <div class="text-xs text-green-300 font-medium mt-1">
+                                                    R$ <span id="value-${index}">${(currentBudget * category.suggested / 100).toFixed(2).replace('.', ',')}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            
+                            <div class="mt-4 p-3 bg-gradient-to-r from-green-500/20 to-emerald-500/20 rounded-lg border border-green-400/30">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-white font-semibold">
+                                        <i class="fa-solid fa-calculator mr-2 text-green-400"></i>
+                                        Total das Metas
+                                    </span>
+                                    <div class="text-right">
+                                        <div class="text-sm text-white/80">
+                                            <span id="total-percentage">${totalPercentage}</span>% do orçamento
+                                        </div>
+                                        <div class="text-lg font-bold text-green-300">
+                                            R$ <span id="total-value">${(currentBudget * totalPercentage / 100).toFixed(2).replace('.', ',')}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <div class="w-full bg-white/20 rounded-full h-2">
+                                        <div id="percentage-bar" 
+                                             class="h-2 rounded-full transition-all duration-300 ${totalPercentage <= 100 ? 'bg-gradient-to-r from-green-400 to-emerald-500' : 'bg-gradient-to-r from-red-400 to-red-600'}" 
+                                             style="width: ${Math.min(100, totalPercentage)}%">
+                                        </div>
+                                    </div>
+                                    <div class="text-xs text-white/70 mt-1 text-center" id="percentage-status">
+                                        ${totalPercentage <= 100 ? '✅ Dentro do orçamento' : '⚠️ Excede o orçamento disponível'}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+                `,
+                () => {
+                    // Coletar valores configurados
+                    const customGoals = {};
+                    let totalUsed = 0;
+                    
+                    for (let i = 0; i < suggestedCategories.length; i++) {
+                        const percentage = parseFloat(document.getElementById('percentage-' + i).value) || 0;
+                        if (percentage > 0) {
+                            const categoryName = suggestedCategories[i].name;
+                            customGoals[categoryName] = currentBudget * (percentage / 100);
+                            totalUsed += percentage;
+                        }
+                    }
+                    
+                    if (Object.keys(customGoals).length === 0) {
+                        app.showToast('⚠️ Configure pelo menos uma meta para continuar!', 'error');
+                        return false;
+                    }
+                    
+                    if (totalUsed > 105) {
+                        app.showToast('⚠️ O total das metas excede muito o orçamento disponível. Ajuste os valores.', 'error');
+                        return false;
+                    }
+                    
+                    // Aplicar as metas configuradas
+                    app.categoryGoals = customGoals;
+                    app.saveBudget();
+                    app.updateDashboard();
+                    
+                    setTimeout(() => {
+                        app.updateProgressBars(false);
+                    }, 100);
+                    
+                    app.showToast(`✅ Metas personalizadas aplicadas! Total: ${totalUsed.toFixed(1)}% do orçamento`, 'success');
+                    
+                    return true;
+                },
+                'Aplicar Metas',
+                'Cancelar'
+            );
+            
+            // Configurar funcionalidades do modal após um pequeno delay
+            setTimeout(() => {
+                window.customGoalsData = suggestedCategories;
+                window.currentBudgetForGoals = currentBudget;
+                
+                window.updateCustomGoalValue = function(index) {
+                    const percentage = parseFloat(document.getElementById('percentage-' + index).value) || 0;
+                    const value = (window.currentBudgetForGoals * percentage / 100);
+                    document.getElementById('value-' + index).textContent = value.toFixed(2).replace('.', ',');
+                    
+                    // Atualizar total
+                    let totalPerc = 0;
+                    for(let i = 0; i < window.customGoalsData.length; i++) {
+                        const perc = parseFloat(document.getElementById('percentage-' + i).value) || 0;
+                        totalPerc += perc;
+                    }
+                    
+                    document.getElementById('total-percentage').textContent = totalPerc.toFixed(1);
+                    document.getElementById('total-value').textContent = (window.currentBudgetForGoals * totalPerc / 100).toFixed(2).replace('.', ',');
+                    
+                    const bar = document.getElementById('percentage-bar');
+                    const status = document.getElementById('percentage-status');
+                    
+                    bar.style.width = Math.min(100, totalPerc) + '%';
+                    
+                    if (totalPerc <= 100) {
+                        bar.className = 'h-2 rounded-full transition-all duration-300 bg-gradient-to-r from-green-400 to-emerald-500';
+                        status.innerHTML = '✅ Dentro do orçamento';
+                        status.className = 'text-xs text-green-300 mt-1 text-center';
+                    } else {
+                        bar.className = 'h-2 rounded-full transition-all duration-300 bg-gradient-to-r from-red-400 to-red-600';
+                        status.innerHTML = '⚠️ Excede o orçamento disponível';
+                        status.className = 'text-xs text-red-300 mt-1 text-center';
+                    }
+                };
+            }, 100);
         }
 
         // Initialize app when DOM is loaded
